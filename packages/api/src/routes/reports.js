@@ -129,6 +129,7 @@ export default async function reportsRoute(fastify) {
         lng,
         address_text: address_text || null,
         status: 'pending',
+        has_soft_warn: softWarn,
       })
       .select()
       .single();
