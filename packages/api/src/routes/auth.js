@@ -84,4 +84,39 @@ export default async function authRoute(fastify) {
 
     return reply.send({ token: session.access_token, isNewUser });
   });
+
+  fastify.patch('/auth/link-phone', async (req, reply) => {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith('Bearer ')) return reply.code(401).send({ error: 'Token gerekli' });
+    const token = auth.slice(7);
+
+    const { phone, code } = req.body || {};
+    if (!phone || !code) return reply.code(400).send({ error: 'Telefon ve kod zorunlu' });
+    if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+      return reply.code(400).send({ error: 'Kod 6 haneli rakamlardan oluşmalıdır' });
+    }
+
+    const normalized = normalizePhone(phone);
+    if (!/^\+90\d{10}$/.test(normalized)) return reply.code(400).send({ error: 'Geçersiz telefon numarası' });
+
+    if (!verifyOtp(normalized, code)) return reply.code(400).send({ error: 'Geçersiz veya süresi dolmuş kod' });
+
+    const { default: supabase } = await import('../config/supabase.js');
+
+    const { data, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !data.user) return reply.code(401).send({ error: 'Geçersiz token' });
+    const userId = data.user.id;
+
+    const { data: existing } = await supabase.from('users').select('id').eq('phone', normalized).single();
+    if (existing && existing.id !== userId) {
+      return reply.code(409).send({ error: 'Bu numara başka bir hesaba kayıtlı' });
+    }
+
+    await supabase.from('users').upsert({ id: userId, phone: normalized, role: 'citizen' }, { onConflict: 'id' });
+    await supabase.auth.admin.updateUserById(userId, {
+      user_metadata: { ...data.user.user_metadata, phone: normalized },
+    });
+
+    return reply.send({ success: true });
+  });
 }
