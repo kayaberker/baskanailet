@@ -30,7 +30,7 @@ export default function CitySettingsPage() {
             </div>
             <button
               onClick={() => toggleMutation.mutate({ id: city.id, is_active: !city.is_active })}
-              disabled={toggleMutation.isPending}
+              disabled={toggleMutation.isPending && toggleMutation.variables?.id === city.id}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50 ${
                 city.is_active ? 'bg-brand' : 'bg-gray-300'
               }`}

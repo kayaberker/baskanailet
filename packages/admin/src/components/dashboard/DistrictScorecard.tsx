@@ -15,6 +15,7 @@ export function DistrictScorecard({ cityId }: { cityId?: string }) {
     queryKey: ['scorecards', cityId],
     queryFn: async () => {
       const res = await fetch(`${API_URL}/scorecards${cityId ? `?city_id=${cityId}` : ''}`);
+      if (!res.ok) throw new Error(`Scorecards fetch failed: ${res.status}`);
       return res.json() as Promise<Scorecard[]>;
     },
   });
