@@ -32,10 +32,7 @@ export async function findOrCreateIncident({ cityId, categoryId, lat, lng, title
   const existing = findNearbyIncident(nearby || [], lat, lng, categoryId);
 
   if (existing) {
-    await supabase
-      .from('incidents')
-      .update({ report_count: existing.report_count + 1 })
-      .eq('id', existing.id);
+    await supabase.rpc('increment_incident_report_count', { p_incident_id: existing.id });
     return { incident: existing, isNew: false };
   }
 

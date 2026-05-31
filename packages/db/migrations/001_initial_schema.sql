@@ -127,6 +127,12 @@ CREATE TABLE filter_logs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Olay rapor sayısını atomik artıran fonksiyon
+CREATE OR REPLACE FUNCTION increment_incident_report_count(p_incident_id uuid)
+RETURNS void AS $$
+  UPDATE incidents SET report_count = report_count + 1 WHERE id = p_incident_id;
+$$ LANGUAGE sql;
+
 -- Destek sayısını atomik artıran fonksiyon
 CREATE OR REPLACE FUNCTION increment_support_count(p_report_id uuid)
 RETURNS void AS $$
