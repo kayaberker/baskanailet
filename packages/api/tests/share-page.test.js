@@ -43,3 +43,9 @@ test('XSS koruması: cardUrl JSON.stringify ile embed edilir', () => {
   const html = renderSharePage(sampleData, CARD_URL);
   expect(html).toContain(JSON.stringify(CARD_URL));
 });
+
+test('twitter:image meta tag içerir', () => {
+  const html = renderSharePage(sampleData, CARD_URL);
+  expect(html).toContain('twitter:image');
+  expect(html).toContain(CARD_URL);
+});

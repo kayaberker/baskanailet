@@ -28,6 +28,7 @@ export function renderSharePage(data, cardUrl) {
   <meta property="og:image" content="${esc(cardUrl)}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${esc(cardUrl)}">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{background:#0f0f1a;color:#fff;font-family:system-ui,sans-serif;min-height:100vh;
