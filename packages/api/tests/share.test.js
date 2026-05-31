@@ -103,3 +103,14 @@ test('GET /r/:id şehir/adres olmadan 200 döner', async () => {
   const res = await app.inject({ method: 'GET', url: '/r/report-abc' });
   expect(res.statusCode).toBe(200);
 });
+
+test('Host header injection /r/:id sayfasında XSS yaratmaz', async () => {
+  const app = buildApp();
+  const res = await app.inject({
+    method: 'GET',
+    url: '/r/report-abc',
+    headers: { host: 'localhost:3000</script><script>alert(1)//' },
+  });
+  expect(res.statusCode).toBe(200);
+  expect(res.body).not.toContain('</script><script>');
+});

@@ -32,8 +32,9 @@ export default async function shareRoute(fastify) {
     if (!data) {
       return reply.code(404).type('text/html').send('<p>Bildirim bulunamadı.</p>');
     }
-    const host = req.headers.host || req.hostname;
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol;
+    const rawHost = req.headers.host || req.hostname;
+    const host = rawHost.replace(/[^a-zA-Z0-9.\-:[\]]/g, '');
+    const protocol = (req.headers['x-forwarded-proto']?.split(',')[0].trim()) || req.protocol;
     const cardUrl = `${protocol}://${host}/reports/${req.params.id}/card.png`;
     return reply.type('text/html').send(renderSharePage(data, cardUrl));
   });
