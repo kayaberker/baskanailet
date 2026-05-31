@@ -44,11 +44,12 @@ export default async function adminUsersRoute(fastify) {
       .single();
     if (error || !user) return reply.code(404).send({ error: 'Kullanıcı bulunamadı' });
 
-    const { count: total_reports } = await supabase
+    const { count: total_reports, error: e1 } = await supabase
       .from('reports').select('*', { count: 'exact', head: true }).eq('user_id', id);
-    const { count: rejected_count } = await supabase
+    const { count: rejected_count, error: e2 } = await supabase
       .from('reports').select('*', { count: 'exact', head: true })
       .eq('user_id', id).eq('status', 'rejected');
+    if (e1 || e2) return reply.code(500).send({ error: 'Rapor sayısı alınamadı' });
 
     return reply.send({
       data: {

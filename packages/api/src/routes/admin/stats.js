@@ -29,10 +29,11 @@ export default async function adminStatsRoute(fastify) {
 
   fastify.get('/trend', async (request, reply) => {
     const { default: supabase } = await import('../../config/supabase.js');
-    const { city_id = null, days = 30 } = request.query;
+    const { city_id = null } = request.query;
+    const days = Math.max(1, Math.min(365, parseInt(request.query.days, 10) || 30));
     const { data, error } = await supabase.rpc('get_daily_report_trend', {
       p_city_id: city_id || null,
-      p_days: Number(days),
+      p_days: days,
     });
     if (error) return reply.code(500).send({ error: error.message });
     return reply.send({ data });
