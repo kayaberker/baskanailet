@@ -1,0 +1,47 @@
+const API_URL = import.meta.env.VITE_API_URL as string;
+
+async function apiFetch<T>(path: string, token: string | null, options?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(`${API_URL}${path}`, { ...options, headers: { ...headers, ...options?.headers } });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error ?? `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  sendOtp: (phone: string) =>
+    apiFetch<{ message: string }>('/auth/send-otp', null, { method: 'POST', body: JSON.stringify({ phone }) }),
+
+  verifyOtp: (phone: string, code: string) =>
+    apiFetch<{ token: string; isNewUser: boolean }>('/auth/verify-otp', null, { method: 'POST', body: JSON.stringify({ phone, code }) }),
+
+  updateCity: (token: string, cityId: string) =>
+    apiFetch<{ success: boolean }>('/profile/city', token, { method: 'PATCH', body: JSON.stringify({ city_id: cityId }) }),
+
+  getReports: (token: string, cityId?: string) =>
+    apiFetch<{ data: import('./types').Report[] }>(`/reports${cityId ? `?city_id=${cityId}` : ''}`, token),
+
+  getMapReports: (token: string, cityId: string) =>
+    apiFetch<{ data: import('./types').Report[] }>(`/reports/map?city_id=${cityId}`, token),
+
+  submitReport: (token: string, body: FormData | Record<string, unknown>) =>
+    apiFetch<{ id: string }>('/reports', token, { method: 'POST', body: JSON.stringify(body) }),
+
+  supportReport: (token: string, reportId: string) =>
+    apiFetch<{ success: boolean }>(`/reports/${reportId}/support`, token, { method: 'POST' }),
+
+  getProfile: (token: string) =>
+    apiFetch<{ user: import('./types').CitizenUser; badges: import('./types').UserBadge[]; reports: import('./types').Report[] }>('/profile/me', token),
+
+  getLeaderboard: (token: string, cityId?: string) =>
+    apiFetch<{ data: import('./types').LeaderboardEntry[] }>(`/leaderboard${cityId ? `?city_id=${cityId}` : ''}`, token),
+
+  getCities: () =>
+    apiFetch<{ data: import('./types').City[] }>('/cities', null),
+
+  getStats: () =>
+    apiFetch<{ total_reports: number; resolved_count: number; city_count: number }>('/stats/public', null),
+};
