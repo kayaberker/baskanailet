@@ -13,7 +13,7 @@ function derivePassword(userId) {
 async function sendSms(phone, code) {
   const { NETGSM_USERNAME: user, NETGSM_PASSWORD: pass, NETGSM_HEADER: header } = process.env;
   if (!user || !pass) {
-    console.log(`[DEV] OTP for ${phone}: ${code}`);
+    console.log(`[DEV] SMS skipped — NETGSM not configured (phone: ${phone})`);
     return;
   }
   const url = `https://api.netgsm.com.tr/sms/send/get/?usercode=${user}&password=${pass}&gsmno=${phone}&message=Baskana+İlet+doğrulama+kodunuz:+${code}&msgheader=${header}&dil=TR`;
@@ -22,6 +22,10 @@ async function sendSms(phone, code) {
 }
 
 export default async function authRoute(fastify) {
+  if (!process.env.OTP_SECRET) {
+    fastify.log.warn('OTP_SECRET is not set — using insecure dev fallback');
+  }
+
   fastify.post('/auth/send-otp', async (req, reply) => {
     const { phone } = req.body || {};
     if (!phone) return reply.code(400).send({ error: 'Telefon numarası zorunlu' });
@@ -40,6 +44,9 @@ export default async function authRoute(fastify) {
   fastify.post('/auth/verify-otp', async (req, reply) => {
     const { phone, code } = req.body || {};
     if (!phone || !code) return reply.code(400).send({ error: 'Telefon ve kod zorunlu' });
+    if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+      return reply.code(400).send({ error: 'Kod 6 haneli rakamlardan oluşmalıdır' });
+    }
     const normalized = normalizePhone(phone);
     if (!verifyOtp(normalized, code)) return reply.code(400).send({ error: 'Geçersiz veya süresi dolmuş kod' });
 

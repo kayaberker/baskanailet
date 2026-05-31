@@ -22,7 +22,8 @@ export default async function profileRoute(fastify) {
     const { default: supabase } = await import('../config/supabase.js');
     const { city_id } = req.body || {};
     if (!city_id) return reply.code(400).send({ error: 'city_id zorunlu' });
-    await supabase.from('users').update({ city_id }).eq('id', req.user.id);
+    const { error } = await supabase.from('users').update({ city_id }).eq('id', req.user.id);
+    if (error) return reply.code(400).send({ error: 'Geçersiz şehir' });
     return reply.send({ success: true });
   });
 }

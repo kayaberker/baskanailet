@@ -1,9 +1,9 @@
 import { jest } from '@jest/globals';
-import { createOtp, verifyOtp, canSend } from '../src/lib/otp-store.js';
+import { createOtp, verifyOtp, canSend, clearStore } from '../src/lib/otp-store.js';
 
 describe('otp-store', () => {
   beforeEach(() => {
-    // Each test may leave state; tests use different phone numbers
+    clearStore();
   });
 
   it('oluşturulan OTP 6 hanelidir', () => {
