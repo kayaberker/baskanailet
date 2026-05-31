@@ -16,7 +16,7 @@ RETURNS TABLE (date date, count bigint) AS $$
     date_trunc('day', r.created_at)::date AS date,
     COUNT(*) AS count
   FROM reports r
-  WHERE r.created_at >= now() - (p_days || ' days')::interval
+  WHERE r.created_at >= now() - (p_days * interval '1 day')
     AND (p_city_id IS NULL OR r.city_id = p_city_id)
   GROUP BY 1
   ORDER BY 1;
