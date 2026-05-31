@@ -10,7 +10,7 @@ export default function HomePage() {
     queryFn: () => api.getProfile(user!.token),
     enabled: !!user,
   });
-  const { data: feed, isLoading } = useQuery({
+  const { data: feed, isLoading, isError } = useQuery({
     queryKey: ['reports', user?.token, profile?.user.city_id],
     queryFn: () => api.getReports(user!.token, profile?.user.city_id ?? undefined),
     enabled: !!user && !!profile,
@@ -48,12 +48,14 @@ export default function HomePage() {
       <p className="text-[#aaa] text-[10px] tracking-widest mb-3">MAHALLEMDEKİ SORUNLAR</p>
 
       {/* Feed */}
-      {isLoading ? (
+      {isError ? (
+        <p className="text-brand text-sm text-center py-8">Bildirimler yüklenemedi. Lütfen tekrar deneyin.</p>
+      ) : isLoading ? (
         <p className="text-[#444] text-sm text-center py-8">Yükleniyor...</p>
       ) : (
         <div className="flex flex-col gap-2.5">
           {(feed?.data ?? []).map((r) => <ReportCard key={r.id} report={r} />)}
-          {(feed?.data.length ?? 0) === 0 && !isLoading && (
+          {(feed?.data.length ?? 0) === 0 && (
             <p className="text-[#444] text-sm text-center py-8">Henüz bildirim yok.</p>
           )}
         </div>
