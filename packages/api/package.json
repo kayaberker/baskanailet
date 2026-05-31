@@ -6,14 +6,18 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --experimental-vm-modules ../../node_modules/.bin/jest"
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "copy-font": "node scripts/copy-font.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "fastify": "^4.28.0",
-    "dotenv": "^16.4.0"
+    "dotenv": "^16.4.0",
+    "satori": "^0.11.0",
+    "@resvg/resvg-js": "^2.6.0"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "@fontsource/inter": "^5.0.0"
   }
 }
