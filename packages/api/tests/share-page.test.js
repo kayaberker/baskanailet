@@ -35,8 +35,10 @@ test('days_count = 0 iken "bugün bildirildi" yazar', () => {
 test('XSS koruması: title içindeki < kaçırılır', () => {
   const data = { ...sampleData, title: '<script>alert("xss")</script>' };
   const html = renderSharePage(data, CARD_URL);
-  expect(html).not.toContain('<script>alert');
+  // HTML attribute/content contexts must escape the tag
   expect(html).toContain('&lt;script&gt;');
+  // The <title> element must not contain a raw <script> open tag
+  expect(html).not.toMatch(/<title>[^<]*<script>/);
 });
 
 test('XSS koruması: cardUrl JSON.stringify ile embed edilir', () => {
@@ -48,4 +50,20 @@ test('twitter:image meta tag içerir', () => {
   const html = renderSharePage(sampleData, CARD_URL);
   expect(html).toContain('twitter:image');
   expect(html).toContain(CARD_URL);
+});
+
+test('XSS koruması: cardUrl içindeki tırnak kaçırılır', () => {
+  const maliciousUrl = 'http://example.com/card.png" onclick="alert(1)';
+  const html = renderSharePage(sampleData, maliciousUrl);
+  // HTML attribute context must escape quotes — raw attribute injection must not appear
+  expect(html).not.toMatch(/content="[^"]*" onclick=/);
+  expect(html).not.toMatch(/src="[^"]*" onclick=/);
+  // The escaped form must be present in HTML
+  expect(html).toContain('&quot; onclick=');
+});
+
+test('location_text olmadığında sadece reporter count gösterilir', () => {
+  const html = renderSharePage({ ...sampleData, location_text: null }, CARD_URL);
+  expect(html).toContain('14 kişi bildirdi');
+  expect(html).not.toMatch(/· +kişi/);
 });

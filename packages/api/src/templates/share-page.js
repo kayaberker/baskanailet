@@ -7,24 +7,23 @@ function esc(str) {
 }
 
 export function renderSharePage(data, cardUrl) {
-  const escapedTitle = esc(data.title);
-  const ogTitle = `${escapedTitle}${
+  const ogTitle = `${data.title}${
     data.days_count > 0
       ? ` — ${data.days_count} gündür çözülmedi`
       : ' — bugün bildirildi'
   }`;
-  const escapedDesc = esc([data.location_text, `${data.total_reporters ?? 1} kişi bildirdi`]
+  const ogDesc = [data.location_text, `${data.total_reporters ?? 1} kişi bildirdi`]
     .filter(Boolean)
-    .join(' · '));
+    .join(' · ');
 
   return `<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${ogTitle} — Baskana İlet</title>
-  <meta property="og:title" content="${ogTitle}">
-  <meta property="og:description" content="${escapedDesc}">
+  <title>${esc(ogTitle)} — Baskana İlet</title>
+  <meta property="og:title" content="${esc(ogTitle)}">
+  <meta property="og:description" content="${esc(ogDesc)}">
   <meta property="og:image" content="${esc(cardUrl)}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -44,14 +43,14 @@ export function renderSharePage(data, cardUrl) {
 <body>
   <div class="logo">BASKANA İLET</div>
   <img src="${esc(cardUrl)}" alt="${esc(data.title)}">
-  <div class="meta">${escapedDesc}</div>
+  <div class="meta">${esc(ogDesc)}</div>
   <button id="btn">📤 Paylaş</button>
   <script>
     (function(){
       var btn=document.getElementById('btn');
       var cardUrl=${JSON.stringify(cardUrl)};
       var title=${JSON.stringify(ogTitle)};
-      var text=${JSON.stringify(escapedDesc)};
+      var text=${JSON.stringify(ogDesc)};
       function download(){var a=document.createElement('a');a.href=cardUrl;a.download='sorun.png';a.click();}
       if(!navigator.share){btn.textContent='⬇️ Görseli İndir';}
       btn.addEventListener('click',async function(){
