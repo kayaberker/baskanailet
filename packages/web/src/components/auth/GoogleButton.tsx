@@ -8,12 +8,13 @@ export default function GoogleButton({ onError }: Props) {
 
   async function handleClick() {
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + '/login' },
-    });
-    if (error) {
-      onError('Google ile giriş başarısız, tekrar deneyin');
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + '/login' },
+      });
+      if (error) onError('Google ile giriş başarısız, tekrar deneyin');
+    } finally {
       setLoading(false);
     }
   }
