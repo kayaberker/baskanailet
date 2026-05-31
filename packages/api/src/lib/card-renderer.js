@@ -1,11 +1,15 @@
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const _buf = readFileSync(join(__dirname, '../assets/inter-400.woff'));
+const fontPath = join(__dirname, '../assets/inter-400.woff');
+if (!existsSync(fontPath)) {
+  throw new Error(`Font file missing: ${fontPath} — run "npm run copy-font" first`);
+}
+const _buf = readFileSync(fontPath);
 const fontData = _buf.buffer.slice(_buf.byteOffset, _buf.byteOffset + _buf.byteLength);
 
 export function truncate(str, max) {
@@ -13,7 +17,7 @@ export function truncate(str, max) {
   return str.length <= max ? str : str.slice(0, max - 1) + '…';
 }
 
-function buildElement(data) {
+export function buildElement(data) {
   const title = truncate(
     data.city_name ? `${data.title} — ${data.city_name}` : data.title,
     50
