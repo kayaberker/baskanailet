@@ -46,7 +46,10 @@ test('başarılı telefon bağlama 200 döner', async () => {
     payload: { phone, code },
   });
   expect(res.statusCode).toBe(200);
-  expect(JSON.parse(res.body)).toEqual({ success: true });
+  const body = JSON.parse(res.body);
+  expect(body.success).toBe(true);
+  expect(typeof body.token).toBe('string');
+  expect(body.token.length).toBeGreaterThan(0);
 });
 
 test('yanlış OTP ile 400 döner', async () => {

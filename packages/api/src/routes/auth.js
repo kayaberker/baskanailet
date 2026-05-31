@@ -117,6 +117,6 @@ export default async function authRoute(fastify) {
       user_metadata: { ...data.user.user_metadata, phone: normalized },
     });
 
-    return reply.send({ success: true });
+    return reply.send({ success: true, token });
   });
 }

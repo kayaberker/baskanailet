@@ -31,11 +31,15 @@ export default function LoginPage() {
   }, []);
 
   async function handleGoogleSession(session: Session) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('users')
       .select('phone, city_id')
       .eq('id', session.user.id)
       .single();
+    if (error && error.code !== 'PGRST116') {
+      setGoogleError('Bir hata oluştu, lütfen tekrar deneyin');
+      return;
+    }
     if (data?.phone) {
       saveToken(session.access_token, data.city_id ?? null);
       navigate('/app');
@@ -57,9 +61,8 @@ export default function LoginPage() {
 
   function onGooglePhoneSent(p: string) { setGooglePhone(p); setStep('google-otp'); }
 
-  function onGoogleLinked() {
-    if (!googleSession) return;
-    setToken(googleSession.access_token);
+  function onGoogleLinked(backendToken: string) {
+    setToken(backendToken);
     setStep('city');
   }
 
@@ -87,13 +90,15 @@ export default function LoginPage() {
           )}
           {step === 'city' && <CityScreen token={token} onSelected={onCitySelected} />}
           {step === 'google-phone' && <PhoneScreen onSent={onGooglePhoneSent} />}
-          {step === 'google-otp' && googleSession && (
-            <GoogleOtpScreen
-              phone={googlePhone}
-              googleToken={googleSession.access_token}
-              onLinked={onGoogleLinked}
-              onBack={() => setStep('google-phone')}
-            />
+          {step === 'google-otp' && (
+            googleSession
+              ? <GoogleOtpScreen
+                  phone={googlePhone}
+                  googleToken={googleSession.access_token}
+                  onLinked={onGoogleLinked}
+                  onBack={() => setStep('google-phone')}
+                />
+              : <p className="text-red-400 text-sm">Oturum hatası, lütfen sayfayı yenileyin.</p>
           )}
         </div>
       </div>

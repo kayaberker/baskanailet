@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 interface Props {
   phone: string;
   googleToken: string;
-  onLinked: () => void;
+  onLinked: (token: string) => void;
   onBack: () => void;
 }
 
@@ -18,8 +18,8 @@ export default function GoogleOtpScreen({ phone, googleToken, onLinked, onBack }
     setError('');
     setLoading(true);
     try {
-      await api.linkPhone(googleToken, phone, code);
-      onLinked();
+      const data = await api.linkPhone(googleToken, phone, code);
+      onLinked(data.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Hata oluştu');
     } finally {
