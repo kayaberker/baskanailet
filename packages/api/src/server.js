@@ -6,6 +6,11 @@ import moderationRoute from './routes/moderation.js';
 import leaderboardRoute from './routes/leaderboard.js';
 import profileRoute from './routes/profile.js';
 import scorecardsRoute from './routes/scorecards.js';
+import adminModerationRoute from './routes/admin/moderation.js';
+import adminStatsRoute from './routes/admin/stats.js';
+import adminUsersRoute from './routes/admin/users.js';
+import adminFilterLogsRoute from './routes/admin/filterLogs.js';
+import adminCitiesRoute from './routes/admin/cities.js';
 
 const server = Fastify({ logger: true });
 
@@ -17,6 +22,11 @@ server.register(moderationRoute, { prefix: '/moderation' });
 server.register(leaderboardRoute, { prefix: '/leaderboard' });
 server.register(profileRoute, { prefix: '/profile' });
 server.register(scorecardsRoute, { prefix: '/scorecards' });
+server.register(adminModerationRoute, { prefix: '/admin/moderation' });
+server.register(adminStatsRoute, { prefix: '/admin/stats' });
+server.register(adminUsersRoute, { prefix: '/admin/users' });
+server.register(adminFilterLogsRoute, { prefix: '/admin/filter-logs' });
+server.register(adminCitiesRoute, { prefix: '/admin/cities' });
 
 const start = async () => {
   try {
