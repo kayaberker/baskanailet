@@ -27,10 +27,10 @@ export default function Hero() {
       <div className="mt-8 flex justify-center gap-8">
         {[
           { value: stats?.total_reports ?? '—', label: 'Bildirim' },
-          { value: stats ? `%${Math.round((stats.resolved_count / stats.total_reports) * 100)}` : '—', label: 'Çözüldü' },
+          { value: stats ? (stats.total_reports > 0 ? `%${Math.round((stats.resolved_count / stats.total_reports) * 100)}` : '%0') : '—', label: 'Çözüldü' },
           { value: stats?.city_count ?? 3, label: 'Şehir' },
-        ].map((s, i) => (
-          <div key={i} className="text-center">
+        ].map((s) => (
+          <div key={s.label} className="text-center">
             <div className="text-brand text-xl font-black">{s.value}</div>
             <div className="text-[#444] text-[10px] mt-0.5">{s.label}</div>
           </div>

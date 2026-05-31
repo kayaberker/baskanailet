@@ -13,7 +13,7 @@ export default function HowItWorks() {
         <p className="text-[#aaa] text-[10px] tracking-[3px] mb-1.5">NASIL ÇALIŞIR?</p>
         <h2 className="text-white text-lg font-bold">3 adımda bildirim yap</h2>
       </div>
-      <div className="flex gap-3 items-start">
+      <div className="flex gap-3 items-start overflow-x-auto pb-2">
         {STEPS.map((s, i) => (
           <React.Fragment key={s.step}>
             <div className="flex-1 bg-dark-DEFAULT border border-dark-border rounded-xl p-4 text-center">
@@ -25,7 +25,7 @@ export default function HowItWorks() {
               <p className="text-[#666] text-[11px] leading-relaxed">{s.desc}</p>
             </div>
             {i < STEPS.length - 1 && (
-              <div className="text-[#333] text-xl flex-shrink-0 pt-8">→</div>
+              <div aria-hidden="true" className="text-[#333] text-xl flex-shrink-0 pt-8">→</div>
             )}
           </React.Fragment>
         ))}
