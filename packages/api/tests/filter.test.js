@@ -4,10 +4,11 @@ test('temiz metin geçer', () => {
   const result = checkContent('Kaldırım bozulmuş, tamir edilmesi lazım');
   expect(result.blocked).toBe(false);
   expect(result.warned).toBe(false);
+  expect(result.matchedWords).toEqual([]);
 });
 
 test('küfür sert blok tetikler', () => {
-  const result = checkContent('bu orospu çocukları hiç çalışmıyor');
+  const result = checkContent('bu orospu çocuğu hiç çalışmıyor');
   expect(result.blocked).toBe(true);
   expect(result.type).toBe('hard_block');
   expect(result.matchedWords.length).toBeGreaterThan(0);
@@ -30,4 +31,5 @@ test('boş metin geçer', () => {
   const result = checkContent('');
   expect(result.blocked).toBe(false);
   expect(result.warned).toBe(false);
+  expect(result.matchedWords).toEqual([]);
 });
