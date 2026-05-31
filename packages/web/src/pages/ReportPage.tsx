@@ -141,7 +141,7 @@ export default function ReportPage() {
 
       {error && <p className="text-brand text-sm" role="alert">{error}</p>}
 
-      <button type="submit" disabled={loading || !title || !categoryId}
+      <button type="submit" disabled={loading || !title || !categoryId || !photo || !location}
         className="bg-brand text-white py-4 rounded-xl font-black text-base disabled:opacity-50 mt-2">
         {loading ? 'Gönderiliyor...' : 'Gönder'}
       </button>
