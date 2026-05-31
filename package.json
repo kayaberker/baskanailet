@@ -1,0 +1,9 @@
+{
+  "name": "baskanailet",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "npm test --workspace=packages/api",
+    "dev:api": "npm run dev --workspace=packages/api"
+  }
+}
