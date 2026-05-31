@@ -1,50 +1,56 @@
-/**
- * Incident grouping service.
- * Groups nearby duplicate reports into a single incident record.
- */
-import supabase from '../config/supabase.js';
+export const DUPLICATE_RADIUS_METERS = 50;
 
-const PROXIMITY_METERS = 200;
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
-/**
- * Find an existing incident within proximity or create a new one.
- * @param {object} opts
- * @param {string} opts.cityId
- * @param {string} opts.categoryId
- * @param {number} opts.lat
- * @param {number} opts.lng
- * @param {string} opts.title
- * @param {string} opts.reportId
- * @returns {Promise<{ incident: object, isNew: boolean }>}
- */
+export function findNearbyIncident(incidents, lat, lng, categoryId) {
+  return incidents.find(inc =>
+    inc.status === 'open' &&
+    inc.category_id === categoryId &&
+    haversineMeters(inc.lat, inc.lng, lat, lng) <= DUPLICATE_RADIUS_METERS
+  ) ?? null;
+}
+
 export async function findOrCreateIncident({ cityId, categoryId, lat, lng, title, reportId }) {
-  const { data: existing, error } = await supabase.rpc('find_nearby_incident', {
-    p_city_id: cityId,
-    p_category_id: categoryId,
-    p_lat: lat,
-    p_lng: lng,
-    p_radius_meters: PROXIMITY_METERS,
-  });
+  const { default: supabase } = await import('../config/supabase.js');
 
-  if (!error && existing && existing.length > 0) {
-    const incident = existing[0];
-    await supabase.rpc('increment_incident_count', { p_incident_id: incident.id, p_report_id: reportId });
-    return { incident, isNew: false };
+  const { data: nearby } = await supabase
+    .from('incidents')
+    .select('*')
+    .eq('city_id', cityId)
+    .eq('category_id', categoryId)
+    .eq('status', 'open');
+
+  const existing = findNearbyIncident(nearby || [], lat, lng, categoryId);
+
+  if (existing) {
+    await supabase
+      .from('incidents')
+      .update({ report_count: existing.report_count + 1 })
+      .eq('id', existing.id);
+    return { incident: existing, isNew: false };
   }
 
-  const { data: newIncident, error: createError } = await supabase
+  const { data: incident } = await supabase
     .from('incidents')
     .insert({
       city_id: cityId,
       category_id: categoryId,
+      title,
+      representative_report_id: reportId,
       lat,
       lng,
-      title,
-      report_count: 1,
     })
     .select()
     .single();
 
-  if (createError) throw new Error(createError.message);
-  return { incident: newIncident, isNew: true };
+  return { incident, isNew: true };
 }
