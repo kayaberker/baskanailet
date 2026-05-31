@@ -37,19 +37,19 @@ export async function awardPoints(userId, reason, reportId = null) {
   const newPoints = Math.max(0, user.points + amount);
   const newLevel = calculateLevel(newPoints);
 
-  await supabase.from('point_logs').insert({
-    user_id: userId,
-    amount,
-    reason,
-    report_id: reportId,
-  });
-
   const { data: updated } = await supabase
     .from('users')
     .update({ points: newPoints, level: newLevel })
     .eq('id', userId)
     .select('points, level')
     .single();
+
+  await supabase.from('point_logs').insert({
+    user_id: userId,
+    amount,
+    reason,
+    report_id: reportId,
+  });
 
   return {
     points: updated.points,
