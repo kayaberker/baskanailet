@@ -57,7 +57,13 @@ export default function LoginPage() {
     else { saveToken(t, null); navigate('/app'); }
   }
 
-  function onCitySelected(cityId: string) { saveToken(token, cityId); navigate('/app'); }
+  async function onCitySelected(cityId: string) {
+    if (googleSession) {
+      await supabase.auth.updateUser({ data: { city_id: cityId } });
+    }
+    saveToken(token, cityId);
+    navigate('/app');
+  }
 
   function onGooglePhoneSent(p: string) { setGooglePhone(p); setStep('google-otp'); }
 

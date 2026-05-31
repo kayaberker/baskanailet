@@ -100,3 +100,65 @@ test('başka hesapta kayıtlı numara ile 409 döner', async () => {
   });
   expect(res.statusCode).toBe(409);
 });
+
+test('zaten farklı numara bağlı kullanıcıda 409 döner', async () => {
+  const phone = '+905551234596';
+  const { code } = createOtp(phone);
+  // First .from('users') call (select by phone for conflict) returns null — no other user owns this number
+  // Second .from('users') call (select by id for existing user) returns user with a different phone
+  let callCount = 0;
+  mockSupabase.from.mockImplementation(() => {
+    callCount++;
+    if (callCount === 1) {
+      // Check if phone belongs to another user — it doesn't
+      return {
+        ...makeMockFrom(),
+        single: jest.fn().mockResolvedValue({ data: null, error: null }),
+      };
+    }
+    // Check if current user already has a phone — they do, and it's different
+    return {
+      ...makeMockFrom(),
+      single: jest.fn().mockResolvedValue({ data: { phone: '+905559999999' }, error: null }),
+    };
+  });
+  const app = buildApp();
+  const res = await app.inject({
+    method: 'PATCH', url: '/auth/link-phone',
+    headers: { authorization: 'Bearer valid-token' },
+    payload: { phone, code },
+  });
+  expect(res.statusCode).toBe(409);
+  const body = JSON.parse(res.body);
+  expect(body.error).toBe('Hesaba zaten bir numara bağlı');
+});
+
+test('upsert hatası 500 döner', async () => {
+  const phone = '+905551234597';
+  const { code } = createOtp(phone);
+  let callCount = 0;
+  mockSupabase.from.mockImplementation(() => {
+    callCount++;
+    if (callCount <= 2) {
+      // conflict check + existing user check — both return null
+      return {
+        ...makeMockFrom(),
+        single: jest.fn().mockResolvedValue({ data: null, error: null }),
+      };
+    }
+    // upsert call returns an error
+    return {
+      ...makeMockFrom(),
+      upsert: jest.fn().mockResolvedValue({ error: new Error('DB error') }),
+    };
+  });
+  const app = buildApp();
+  const res = await app.inject({
+    method: 'PATCH', url: '/auth/link-phone',
+    headers: { authorization: 'Bearer valid-token' },
+    payload: { phone, code },
+  });
+  expect(res.statusCode).toBe(500);
+  const body = JSON.parse(res.body);
+  expect(body.error).toBe('Telefon kaydedilemedi');
+});

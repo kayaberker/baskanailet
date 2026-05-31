@@ -112,7 +112,18 @@ export default async function authRoute(fastify) {
       return reply.code(409).send({ error: 'Bu numara başka bir hesaba kayıtlı' });
     }
 
-    await supabase.from('users').upsert({ id: userId, phone: normalized, role: 'citizen' }, { onConflict: 'id' });
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('phone')
+      .eq('id', userId)
+      .single();
+
+    if (existingUser?.phone && existingUser.phone !== normalized) {
+      return reply.code(409).send({ error: 'Hesaba zaten bir numara bağlı' });
+    }
+
+    const { error: upsertError } = await supabase.from('users').upsert({ id: userId, phone: normalized, role: 'citizen' }, { onConflict: 'id' });
+    if (upsertError) return reply.code(500).send({ error: 'Telefon kaydedilemedi' });
     await supabase.auth.admin.updateUserById(userId, {
       user_metadata: { ...data.user.user_metadata, phone: normalized },
     });
