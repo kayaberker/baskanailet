@@ -116,7 +116,6 @@ ALTER TABLE users
 | PATCH | `/admin/moderation/:id/reject` | Reddet. Body: `{"reason": "irrelevant\|spam\|offensive\|other"}` |
 | PATCH | `/admin/moderation/:id/resolve` | Çözüldü olarak işaretle |
 | PATCH | `/admin/moderation/:id/edit` | Açıklama düzenle (soft_warn). Body: `{"description": "..."}` |
-| GET | `/admin/users/:id/history` | Kullanıcı geçmişi (yan panel için) |
 
 ### 5.2 Dashboard (Admin only)
 | Method | Path | Açıklama |
@@ -130,8 +129,9 @@ ALTER TABLE users
 | Method | Path | Açıklama |
 |--------|------|----------|
 | GET | `/admin/users` | Kullanıcı listesi. Query: `?city_id=&search=&page=&limit=` |
-| GET | `/admin/users/:id` | Kullanıcı detayı |
-| PATCH | `/admin/users/:id/ban` | Ban/unban. Body: `{"banned": true}` |
+| GET | `/admin/users/:id` | Kullanıcı detayı: bildirim geçmişi, rozetler, ban durumu |
+| GET | `/admin/users/:id/history` | Özet geçmiş (bildirim sayısı, red sayısı, puan). Moderasyon yan paneli de kullanır. |
+| PATCH | `/admin/users/:id/ban` | Ban/unban → `users.is_banned`. Body: `{"banned": true}` |
 
 ### 5.4 Filtre Kayıtları (Admin only)
 | Method | Path | Açıklama |
