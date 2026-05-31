@@ -36,7 +36,7 @@ export async function findOrCreateIncident({ cityId, categoryId, lat, lng, title
     return { incident: existing, isNew: false };
   }
 
-  const { data: incident } = await supabase
+  const { data: incident, error: insertError } = await supabase
     .from('incidents')
     .insert({
       city_id: cityId,
@@ -48,6 +48,7 @@ export async function findOrCreateIncident({ cityId, categoryId, lat, lng, title
     })
     .select()
     .single();
+  if (insertError || !incident) throw insertError || new Error('Olay oluşturulamadı');
 
   return { incident, isNew: true };
 }
