@@ -15,6 +15,7 @@ async function getAuthedUser(request) {
     .single();
 
   if (dbError || !dbUser) return { error: 'User not found', code: 401 };
+  if (dbUser.is_banned) return { error: 'Account banned', code: 403 };
   return { user: dbUser };
 }
 
@@ -31,7 +32,7 @@ export async function requireAdminRole(request, reply) {
   const result = await getAuthedUser(request);
   if (result.error) return reply.code(result.code).send({ error: result.error });
   if (result.user.role !== 'admin') {
-    return reply.code(403).send({ error: 'Admin access required' });
+    return reply.code(403).send({ error: 'Forbidden' });
   }
   request.adminUser = result.user;
 }
