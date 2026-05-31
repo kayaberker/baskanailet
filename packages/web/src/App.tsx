@@ -1,3 +1,15 @@
+import { Routes, Route } from 'react-router-dom';
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import LandingPage from '@/pages/LandingPage';
+
+const queryClient = new QueryClient();
+
 export default function App() {
-  return <div className="p-4 text-white">Baskana İlet</div>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+      </Routes>
+    </QueryClientProvider>
+  );
 }
