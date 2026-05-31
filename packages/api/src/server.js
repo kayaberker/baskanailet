@@ -12,6 +12,7 @@ import adminStatsRoute from './routes/admin/stats.js';
 import adminUsersRoute from './routes/admin/users.js';
 import adminFilterLogsRoute from './routes/admin/filterLogs.js';
 import adminCitiesRoute from './routes/admin/cities.js';
+import authRoute from './routes/auth.js';
 
 const server = Fastify({ logger: true });
 
@@ -29,6 +30,7 @@ server.register(adminStatsRoute, { prefix: '/admin/stats' });
 server.register(adminUsersRoute, { prefix: '/admin/users' });
 server.register(adminFilterLogsRoute, { prefix: '/admin/filter-logs' });
 server.register(adminCitiesRoute, { prefix: '/admin/cities' });
+server.register(authRoute);
 
 const start = async () => {
   try {
