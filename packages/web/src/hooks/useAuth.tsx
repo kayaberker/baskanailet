@@ -14,6 +14,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         setUser({ id: session.user.id, token: session.access_token, cityId: session.user.user_metadata?.city_id ?? null });
+      } else {
+        // Fallback: check localStorage for OTP-issued tokens
+        const token = localStorage.getItem('baskana_token');
+        const userId = localStorage.getItem('baskana_user_id');
+        const cityId = localStorage.getItem('baskana_city_id');
+        if (token) setUser({ id: userId ?? '', token, cityId });
       }
       setLoading(false);
     });
@@ -27,7 +33,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function setToken(token: string, cityId: string | null) {
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      setUser({ id: payload.sub ?? '', token, cityId });
+      const userId = payload.sub ?? '';
+      setUser({ id: userId, token, cityId });
+      localStorage.setItem('baskana_token', token);
+      localStorage.setItem('baskana_user_id', userId);
+      if (cityId) localStorage.setItem('baskana_city_id', cityId);
     } catch {
       setUser({ id: '', token, cityId });
     }
@@ -35,6 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await supabase.auth.signOut();
+    localStorage.removeItem('baskana_token');
+    localStorage.removeItem('baskana_user_id');
+    localStorage.removeItem('baskana_city_id');
     setUser(null);
   }
 

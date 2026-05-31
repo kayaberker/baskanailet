@@ -21,7 +21,7 @@ export default async function leaderboardRoute(fastify) {
       if (city_id) query = query.eq('city_id', city_id);
       const { data, error } = await query;
       if (error) return reply.code(500).send({ error: error.message });
-      return reply.send(data);
+      return reply.send({ data });
     }
 
     // weekly/monthly: aggregate points earned from point_logs in the window
@@ -53,6 +53,6 @@ export default async function leaderboardRoute(fastify) {
       .slice(0, 50)
       .map(u => ({ ...u, points: u.periodPoints }));
 
-    return reply.send(ranked);
+    return reply.send({ data: ranked });
   });
 }

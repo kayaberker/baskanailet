@@ -32,6 +32,7 @@ export default function OtpScreen({ phone, onVerified, onBack }: Props) {
         inputMode="numeric"
         pattern="\d{6}"
         maxLength={6}
+        autoComplete="one-time-code"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="6 haneli kod"

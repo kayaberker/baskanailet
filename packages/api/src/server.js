@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import Fastify from 'fastify';
+import cors from '@fastify/cors';
 import reportsRoute from './routes/reports.js';
 import supportsRoute from './routes/supports.js';
 import moderationRoute from './routes/moderation.js';
@@ -13,8 +14,15 @@ import adminUsersRoute from './routes/admin/users.js';
 import adminFilterLogsRoute from './routes/admin/filterLogs.js';
 import adminCitiesRoute from './routes/admin/cities.js';
 import authRoute from './routes/auth.js';
+import citiesRoute from './routes/cities.js';
+import statsRoute from './routes/stats.js';
 
 const server = Fastify({ logger: true });
+
+server.register(cors, {
+  origin: process.env.CORS_ORIGIN ?? '*',
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+});
 
 server.get('/health', async () => ({ status: 'ok' }));
 
@@ -31,6 +39,8 @@ server.register(adminUsersRoute, { prefix: '/admin/users' });
 server.register(adminFilterLogsRoute, { prefix: '/admin/filter-logs' });
 server.register(adminCitiesRoute, { prefix: '/admin/cities' });
 server.register(authRoute);
+server.register(citiesRoute, { prefix: '/cities' });
+server.register(statsRoute, { prefix: '/stats' });
 
 const start = async () => {
   try {

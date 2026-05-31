@@ -21,7 +21,7 @@ export default async function reportsRoute(fastify) {
 
     const { data, error } = await query.range(page * 20, page * 20 + 19);
     if (error) return reply.code(500).send({ error: error.message });
-    return reply.send(data);
+    return reply.send({ data });
   });
 
   fastify.get('/map', { preHandler: authenticate }, async (req, reply) => {
@@ -39,7 +39,7 @@ export default async function reportsRoute(fastify) {
 
     const { data, error } = await query;
     if (error) return reply.code(500).send({ error: error.message });
-    return reply.send(data);
+    return reply.send({ data });
   });
 
   fastify.get('/:id/share-data', { preHandler: authenticate }, async (req, reply) => {
