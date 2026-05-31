@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 
 export default function LoginPage() {
@@ -10,10 +10,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (user) {
-    navigate('/moderation', { replace: true });
-    return null;
-  }
+  if (user) return <Navigate to="/moderation" replace />;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

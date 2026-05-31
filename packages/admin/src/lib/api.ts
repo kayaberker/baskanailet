@@ -106,7 +106,7 @@ export const getUsers = (token: string, params: { city_id?: string; search?: str
   const q = new URLSearchParams();
   if (params.city_id) q.set('city_id', params.city_id);
   if (params.search) q.set('search', params.search);
-  if (params.page) q.set('page', String(params.page));
+  if (params.page !== undefined) q.set('page', String(params.page));
   return apiFetch<{ data: UserSummary[] }>(`/admin/users?${q}`, token);
 };
 
