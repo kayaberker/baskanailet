@@ -16,7 +16,7 @@ CREATE TABLE districts (
 CREATE TABLE categories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name varchar(100) NOT NULL,
-  icon varchar(10) NOT NULL,
+  icon varchar(50) NOT NULL,
   color varchar(7) NOT NULL
 );
 
@@ -25,7 +25,7 @@ CREATE TABLE badges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name varchar(100) NOT NULL,
   description varchar(255) NOT NULL,
-  icon varchar(10) NOT NULL,
+  icon varchar(50) NOT NULL,
   trigger_type varchar(20) NOT NULL CHECK (trigger_type IN ('action','count','region','impact')),
   trigger_value jsonb NOT NULL
 );
@@ -83,6 +83,12 @@ CREATE TABLE reports (
   resolved_at timestamptz
 );
 
+-- Circular FK: incidents ↔ reports — resolved with deferred constraint
+ALTER TABLE incidents
+  ADD CONSTRAINT fk_incidents_representative_report
+  FOREIGN KEY (representative_report_id) REFERENCES reports(id)
+  DEFERRABLE INITIALLY DEFERRED;
+
 -- Destekler
 CREATE TABLE report_supports (
   user_id uuid NOT NULL REFERENCES users(id),
@@ -122,9 +128,9 @@ CREATE TABLE filter_logs (
 );
 
 -- Destek sayısını atomik artıran fonksiyon
-CREATE OR REPLACE FUNCTION increment_support_count(report_id uuid)
+CREATE OR REPLACE FUNCTION increment_support_count(p_report_id uuid)
 RETURNS void AS $$
-  UPDATE reports SET support_count = support_count + 1 WHERE id = report_id;
+  UPDATE reports SET support_count = support_count + 1 WHERE id = p_report_id;
 $$ LANGUAGE sql;
 
 -- İlçe karnesi fonksiyonu
@@ -141,9 +147,9 @@ RETURNS TABLE (
     d.id AS district_id,
     d.name AS district_name,
     COUNT(r.id) FILTER (WHERE r.status IN ('approved','resolved') AND r.report_type = 'complaint') AS total_reports,
-    COUNT(r.id) FILTER (WHERE r.status = 'resolved') AS resolved_count,
+    COUNT(r.id) FILTER (WHERE r.status = 'resolved' AND r.report_type = 'complaint') AS resolved_count,
     ROUND(
-      COUNT(r.id) FILTER (WHERE r.status = 'resolved') * 100.0
+      COUNT(r.id) FILTER (WHERE r.status = 'resolved' AND r.report_type = 'complaint') * 100.0
       / NULLIF(COUNT(r.id) FILTER (WHERE r.status IN ('approved','resolved') AND r.report_type = 'complaint'), 0),
       1
     ) AS resolution_rate,
@@ -164,3 +170,5 @@ CREATE INDEX idx_point_logs_user ON point_logs(user_id, created_at DESC);
 CREATE INDEX idx_reports_user ON reports(user_id, created_at DESC);
 CREATE INDEX idx_incidents_city_status ON incidents(city_id, status);
 CREATE INDEX idx_incidents_location ON incidents(lat, lng);
+CREATE INDEX idx_cities_active ON cities(is_active) WHERE is_active = true;
+CREATE INDEX idx_filter_logs_user ON filter_logs(user_id, created_at DESC);
