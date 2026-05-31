@@ -2,22 +2,32 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-interface Props { token: string; onSelected: () => void; }
+interface Props { token: string; onSelected: (cityId: string) => void; }
 
 export default function CityScreen({ token, onSelected }: Props) {
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(false);
-  const { data } = useQuery({ queryKey: ['cities'], queryFn: api.getCities });
+  const [error, setError] = useState('');
+  const { data, isLoading: citiesLoading, isError: citiesError } = useQuery({ queryKey: ['cities'], queryFn: api.getCities });
   const cities = data?.data ?? [];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selected) return;
+    setError('');
     setLoading(true);
-    await api.updateCity(token, selected);
-    onSelected();
-    setLoading(false);
+    try {
+      await api.updateCity(token, selected);
+      onSelected(selected);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Şehir kaydedilemedi, tekrar deneyin');
+    } finally {
+      setLoading(false);
+    }
   }
+
+  if (citiesLoading) return <div className="text-[#888] text-sm text-center py-4">Şehirler yükleniyor...</div>;
+  if (citiesError) return <div className="text-brand text-sm text-center py-4">Şehirler yüklenemedi. Sayfayı yenileyin.</div>;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -34,6 +44,7 @@ export default function CityScreen({ token, onSelected }: Props) {
           </button>
         ))}
       </div>
+      {error && <p className="text-brand text-sm">{error}</p>}
       <button type="submit" disabled={!selected || loading} className="bg-brand text-white py-3.5 rounded-lg font-bold disabled:opacity-50">
         {loading ? 'Kaydediliyor...' : 'Devam Et'}
       </button>

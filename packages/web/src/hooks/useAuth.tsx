@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { supabase } from '@/lib/supabase';
 
 interface AuthUser { id: string; token: string; cityId: string | null; }
-interface AuthCtx { user: AuthUser | null; loading: boolean; signOut: () => void; setToken: (token: string, cityId: string | null) => void; }
+interface AuthCtx { user: AuthUser | null; loading: boolean; signOut: () => void | Promise<void>; setToken: (token: string, cityId: string | null) => void; }
 
 const Ctx = createContext<AuthCtx | null>(null);
 
@@ -18,18 +18,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) setUser({ id: session.user.id, token: session.access_token, cityId: null });
+      if (session) setUser({ id: session.user.id, token: session.access_token, cityId: session.user.user_metadata?.city_id ?? null });
       else setUser(null);
     });
     return () => subscription.unsubscribe();
   }, []);
 
   function setToken(token: string, cityId: string | null) {
-    setUser({ id: '', token, cityId });
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      setUser({ id: payload.sub ?? '', token, cityId });
+    } catch {
+      setUser({ id: '', token, cityId });
+    }
   }
 
-  function signOut() {
-    supabase.auth.signOut();
+  async function signOut() {
+    await supabase.auth.signOut();
     setUser(null);
   }
 

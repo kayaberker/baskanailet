@@ -28,11 +28,13 @@ export default function OtpScreen({ phone, onVerified, onBack }: Props) {
       <h2 className="text-white text-xl font-bold">Doğrulama Kodu</h2>
       <p className="text-[#888] text-sm">{phone} numarasına gönderildi.</p>
       <input
-        type="number"
+        type="text"
+        inputMode="numeric"
+        pattern="\d{6}"
+        maxLength={6}
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="6 haneli kod"
-        maxLength={6}
         className="bg-dark-card border border-dark-border rounded-lg px-4 py-3 text-white text-xl text-center tracking-[0.5em] placeholder-[#444] focus:outline-none focus:border-brand"
         required
       />

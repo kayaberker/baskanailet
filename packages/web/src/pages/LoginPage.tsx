@@ -22,7 +22,7 @@ export default function LoginPage() {
     else { saveToken(t, null); navigate('/app'); }
   }
 
-  function onCitySelected() { saveToken(token, null); navigate('/app'); }
+  function onCitySelected(cityId: string) { saveToken(token, cityId); navigate('/app'); }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-[#1a1a2e]">
