@@ -32,3 +32,32 @@ describe('api.sendOtp', () => {
     await expect(api.sendOtp('123')).rejects.toThrow('Geçersiz numara');
   });
 });
+
+describe('api.linkPhone', () => {
+  beforeEach(() => mockFetch.mockReset());
+
+  it('PATCH /auth/link-phone çağrısı yapar', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
+
+    const result = await api.linkPhone('token-abc', '+905551234567', '123456');
+    expect(result.success).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/link-phone'),
+      expect.objectContaining({ method: 'PATCH' })
+    );
+  });
+
+  it('API hatasında Error fırlatır', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ error: 'Bu numara başka bir hesaba kayıtlı' }),
+    });
+
+    await expect(api.linkPhone('token-abc', '+905551234567', '000000')).rejects.toThrow(
+      'Bu numara başka bir hesaba kayıtlı'
+    );
+  });
+});

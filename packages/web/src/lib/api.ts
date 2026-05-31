@@ -61,4 +61,7 @@ export const api = {
 
   getStats: () =>
     apiFetch<{ total_reports: number; resolved_count: number; city_count: number }>('/stats/public', null),
+
+  linkPhone: (token: string, phone: string, code: string) =>
+    apiFetch<{ success: boolean }>('/auth/link-phone', token, { method: 'PATCH', body: JSON.stringify({ phone, code }) }),
 };
