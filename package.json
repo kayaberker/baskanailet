@@ -1,0 +1,9 @@
+{
+  "name": "baskanailet",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "jest --passWithNoTests",
+    "dev:api": "npm run dev --workspace=packages/api"
+  }
+}
