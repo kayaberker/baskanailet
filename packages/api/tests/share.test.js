@@ -81,3 +81,25 @@ test('rapor yoksa /reports/:id/card.png 404 döner', async () => {
   const res = await app.inject({ method: 'GET', url: '/reports/nonexistent/card.png' });
   expect(res.statusCode).toBe(404);
 });
+
+test('renderCard hatası durumunda /reports/:id/card.png 500 döner', async () => {
+  const { renderCard } = await import('../src/lib/card-renderer.js');
+  renderCard.mockRejectedValueOnce(new Error('SVG render failed'));
+  const app = buildApp();
+  const res = await app.inject({ method: 'GET', url: '/reports/report-abc/card.png' });
+  expect(res.statusCode).toBe(500);
+});
+
+test('GET /r/:id şehir/adres olmadan 200 döner', async () => {
+  mockSupabase.from.mockReturnValueOnce({
+    select: jest.fn().mockReturnThis(),
+    eq: jest.fn().mockReturnThis(),
+    single: jest.fn().mockResolvedValue({
+      data: { ...reportRow, cities: null, incidents: null },
+      error: null,
+    }),
+  });
+  const app = buildApp();
+  const res = await app.inject({ method: 'GET', url: '/r/report-abc' });
+  expect(res.statusCode).toBe(200);
+});

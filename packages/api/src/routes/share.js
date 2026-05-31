@@ -42,7 +42,12 @@ export default async function shareRoute(fastify) {
     const { default: supabase } = await import('../config/supabase.js');
     const data = await getShareData(req.params.id, supabase);
     if (!data) return reply.code(404).send({ error: 'Bildirim bulunamadı' });
-    const png = await renderCard(data);
+    let png;
+    try {
+      png = await renderCard(data);
+    } catch {
+      return reply.code(500).send({ error: 'Görsel oluşturulamadı' });
+    }
     return reply
       .type('image/png')
       .header('Cache-Control', 'public, max-age=3600')
