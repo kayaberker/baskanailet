@@ -86,6 +86,7 @@ export default async function reportsRoute(fastify) {
       return reply.code(400).send({ error: 'report_type complaint veya thanks olmalı' });
     }
 
+    let softWarn = false;
     if (description) {
       const filter = checkContent(description);
       if (filter.blocked) {
@@ -96,6 +97,7 @@ export default async function reportsRoute(fastify) {
         return reply.code(422).send({ error: 'İçerik uygunsuz ifadeler içeriyor', matchedWords: filter.matchedWords });
       }
       if (filter.warned) {
+        softWarn = true;
         await supabase.from('filter_logs').insert({
           user_id: req.user.id, content: description,
           filter_type: 'soft_warn', matched_words: filter.matchedWords,
@@ -111,8 +113,6 @@ export default async function reportsRoute(fastify) {
     if (uploadError) return reply.code(500).send({ error: 'Fotoğraf yüklenemedi' });
 
     const { data: publicUrlData } = supabase.storage.from('photos').getPublicUrl(photoPath);
-
-    const softWarn = description ? checkContent(description).warned : false;
 
     const { data: report, error } = await supabase
       .from('reports')
